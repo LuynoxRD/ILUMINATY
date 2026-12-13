@@ -29,17 +29,17 @@ whenToUse: Cuando se trabaje en cualquier tarea del proyecto ILUMINATY — compo
 | `@vueuse/core` | 15.0.0 | ^15.0.0 | Composables utilitarios (Node >=22) |
 | `gsap` | 3.15.0 | ^3.12.0 | Animaciones |
 | `zod` | 4.6.7 | ^4.6.7 | Validación de schemas en runtime |
-| `@unhead/vue` | 2.1.17 | ^2.1.17 | Meta tags SEO (SSG-compatible) |
-| `dompurify` | 3.4.17 | ^3.4.17 | Sanitización de HTML (solo si es imprescindible) |
+| `@unhead/vue` | 2.1.19 | ^2.1.19 | Meta tags SEO (SSG-compatible) |
+| `dompurify` | 3.5.0 | ^3.5.0 | Sanitización de HTML (solo si es imprescindible) |
 | `vitest` | 5.1.0 | ^5.1.0 | Test runner |
 | `@vitest/coverage-v8` | 5.1.0 | ^5.1.0 | Cobertura (debe ir SIEMPRE con vitest) |
 | `happy-dom` | 21.0.4 | ^21.0.4 | Entorno DOM de tests |
 | `eslint` | 10.13.0 | ^10.13.0 | Linter (flat config) |
 | `@typescript-eslint/eslint-plugin` | 8.72.2 | ^8.72.2 | Reglas TS para ESLint |
-| `@typescript-eslint/parser` | 8.72.2 | ^8.72.2 | Parser TS para ESLint |
+| `@typescript-eslint/parser` | 8.74.0 | ^8.74.0 | Parser TS para ESLint |
 | `eslint-plugin-vue` | 10.12.1 | ^10.12.1 | Reglas Vue para ESLint |
 | `vue-eslint-parser` | 10.4.2 | ^10.4.2 | Parser de SFC para ESLint |
-| `vue-tsc` | 3.3.13 | ^3.3.13 | Type-check de SFC |
+| `vue-tsc` | 3.3.14 | ^3.3.14 | Type-check de SFC |
 
 > Regla: `vitest` y `@vitest/coverage-v8` se actualizan **juntos y en la misma versión**. Un bump aislado de coverage rompe `npm install` por peer dependency (pasó en el PR #143).
 
@@ -193,6 +193,7 @@ export function useTheme() {
 ## Dependencias y política de actualización
 
 - **`npm audit` debe quedar en 0** antes de mergear. Revisa también las alertas de Dependabot (pueden ir por delante o por detrás del audit local).
+- **Dependabot puede no cubrir todo:** advisorys transitivas (cross-spawn, terser, minimatch, ws) pueden aparecer solo en `npm audit`; ciérralas con `npm audit fix` (cambia únicamente `package-lock.json`) y valida con lint/tests/build antes de mergear. Pasó el 2026-12-13.
 - **Overrides de seguridad activos** en `package.json` (no quitar sin re-auditar):
   - `fast-uri ^3.1.9`
   - `undici ^7.30.1`
@@ -223,9 +224,9 @@ export function useTheme() {
 | `.github/workflows/main.yml` | `push` → `main` | Build + deploy a GitHub Pages |
 | `.github/workflows/codeql.yml` | PR/push/schedule | Análisis CodeQL |
 | `.github/workflows/gitleaks.yml` | PR/push | Escaneo de secretos |
-| `.github/workflows/qodo-review.yml` | PR | Review automático de Qodo |
+| `.github/workflows/qodo-review.yml` | PR | Review de Qodo; se omite (skipping) si falta el secret `OPENAI_KEY` |
 
-- **`main` está protegida: no hay push directo.** Todo va por rama + PR + squash merge.
+- **`main` está protegida por el ruleset `Protect main`:** PR obligatorio, sin force-push ni borrado. **No exige checks verdes ni aprobaciones**, así que mergea solo con `verify` en verde.
 - Mensajes de commit con Conventional Commits (`commitlint`): `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`, `ci:`.
 - Abrir PR: `gh pr create --base main --head <rama> --title "..." --body "..."`.
 - No mergear con CI rojo ni con conflictos de lockfile.
@@ -266,7 +267,7 @@ export function useTheme() {
 - **`@unhead/vue` v3 rompe el SSG**: vite-ssg 28 usa v2 internamente. Si se instala v3, los meta tags por página desaparecen de `dist/` aunque el build no falle. No quitarlo del ignore de Dependabot sin actualizar vite-ssg.
 - **VueUse 15 exige Node >=22**: no bajar CI ni local a Node 20. El proyecto y CI usan Node 24.
 - **TypeScript 7 no instala**: `npm ci` falla con ERESOLVE por el peer de `@typescript-eslint`. No usar `--legacy-peer-deps` para saltarlo.
-- **Qodo review puede fallar sin ser culpa del código**: si el log muestra `AuthenticationError ... dummy_key` o `Missing Anthropic API Key`, faltan secretos del workflow. Revisa el log antes de bloquear el merge; el check `verify` (lint/test/build) es el que valida el cambio.
+- **Qodo review se omite si falta `OPENAI_KEY`**: el workflow tiene un job `preflight` que salta `review` (skipping) cuando el secret no está configurado; no bloquea el PR. Para reviews automáticos, configura `OPENAI_KEY` en Settings → Secrets. El check que valida el cambio es `verify` (lint/test/build).
 
 ---
 

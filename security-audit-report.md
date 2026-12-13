@@ -1,8 +1,18 @@
 # Informe de Auditoría de Seguridad - ILUMINATY
 
-**Fecha:** 2026-07-12 (última actualización: 2026-10-28)
+**Fecha:** 2026-07-12 (última actualización: 2026-12-13)
 **Proyecto:** ILUMINATY (Vue 3 + Vite + Tailwind + TypeScript + vite-ssg)
 **Auditor:** Mavis Agent Team
+
+---
+
+## Actualización 2026-12-13 — Dependabot + advisorys transitivas
+
+- Se revisaron y mergearon las 8 PRs de Dependabot abiertas (#167–#174): codeql-action 4.39.5, gacts/gitleaks 1.4.0, postcss 8.5.34, @unhead/vue 2.1.19, @typescript-eslint/parser 8.74.0, @commitlint/config-conventional 21.2.4, vue-tsc 3.3.14 y **dompurify 3.5.0** (cerró las 2 alertas high/medium de DOMPurify).
+- `npm audit` seguía detectando 4 advisorys que Dependabot no había cubierto con PRs; se cerraron con `npm audit fix` en #176 (solo `package-lock.json`): `cross-spawn` 7.1.1 (critical, command injection en Windows), `minimatch` 11.0.10 (low), `terser` 5.51.3 (moderate, fuga de sourcemaps) y `ws` 8.22.3 (high, DoS por memoria).
+- `main` no exige checks verdes (ruleset `Protect main` solo impone PR + no fast-forward + no deletion), así que el check `review` rojo no bloqueaba merges; se corrigió en #175 con un preflight que lo omite si falta `OPENAI_KEY`.
+- La alerta de code scanning `actions/missing-workflow-permissions` se cerró en #177 (`permissions: contents: read`).
+- **Resultado:** Dependabot **0**, code scanning **0**, `npm audit` **0**; `npm ci` + lint + 93 tests + build SSG verdes; deploy a Pages OK.
 
 ---
 

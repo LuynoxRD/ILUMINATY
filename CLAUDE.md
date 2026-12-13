@@ -12,6 +12,18 @@ Antes de tocar cualquier archivo, invoca la skill del proyecto:
 
 La skill cubre: stack, convenciones TypeScript, patrones Vue 3, seguridad, dependencias, CI/PR, configuración Tailwind/Vite, arquitectura de carpetas y checklist de build.
 
+## Memoria — Sesión 2026-12-13 (Dependabot + seguridad + CI)
+
+- **8 PRs de Dependabot mergeadas:** #174 dompurify 3.4.17 → **3.5.0** (2 alertas high/medium cerradas), #173 vue-tsc 3.3.14, #172 @commitlint/config-conventional 21.2.4, #171 @typescript-eslint/parser 8.74.0, #170 @unhead/vue 2.1.19, #169 postcss 8.5.34, #168 codeql-action 4.39.5, #167 gacts/gitleaks 1.4.0.
+- **Check `review` de Qodo arreglado (#175):** fallaba en todas las PRs con `no usable API key`. Se agregó un job `preflight` que detecta el secret `OPENAI_KEY`; si no existe, el job `review` se **omite (skipping)** en vez de fallar. Para reactivar reviews automáticos basta configurar el secret.
+- **Alerta de CodeQL cerrada (#177):** `actions/missing-workflow-permissions` por el job preflight; se declaró `permissions: contents: read` a nivel de workflow y el job review conserva escritura sobre issues/PRs.
+- **Advisorys transitivas cerradas con `npm audit fix` (#176, solo lockfile):** cross-spawn 7.1.1 (critical), minimatch 11.0.10 (low), terser 5.51.3 (moderate), ws 8.22.3 (high). Dependabot no había abierto PRs para estas; el audit local las detectó.
+- **Estado de seguridad:** Dependabot **0**, code scanning **0**, `npm audit` **0**.
+- **Ramas limpias:** 12 ramas locales y 2 remotas (`typescript-7.0.2`, `unhead/vue-3.4.3`, PRs #155/#156 cerradas) eliminadas; solo queda `main`.
+- **Ruleset `Protect main` (id 14393036):** `deletion`, `non_fast_forward`, `pull_request`. **No exige checks ni aprobaciones** → se puede mergear con checks en rojo; la regla operativa sigue siendo mergear solo con `verify` verde.
+- **Verificación:** `npm ci`, lint, 93/93 tests, build SSG 17 páginas, `npm audit` 0; CI de `main` verde (`verify`, CodeQL, Gitleaks, deploy Pages).
+- **Lección:** el audit local puede ir por delante de Dependabot; cerrar la sesión con `npm audit` + alertas de Dependabot + code scanning en 0, no solo con los PRs mergeados.
+
 ## Memoria — Sesión 2026-11-13 (segundo lote)
 
 - **7 PRs adicionales de Dependabot, todas mergeadas:** #159 pr-agent 0.50.0, #160 codeql-action 4.39.3, #161 eslint-plugin-vue 10.12.1, #162 typescript-eslint 8.72.2, #163 @vueuse/core 15.0.0, #164 vue-eslint-parser 10.4.2, #165 vitest 5.1.0.
