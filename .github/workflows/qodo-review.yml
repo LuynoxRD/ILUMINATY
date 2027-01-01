@@ -42,7 +42,7 @@ jobs:
       contents: read
     steps:
       - name: Qodo Review
-        uses: qodo-ai/pr-agent@e673a02076ce09a4726c3d0c3cc85780e59ca52b  # main as of 2026-06-16
+        uses: qodo-ai/pr-agent@e34269a5faca6de7c5ef29b0a8eee417ee3019d0  # main as of 2026-06-16
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OPENAI_KEY: ${{ secrets.OPENAI_KEY }}
